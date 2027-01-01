@@ -2,6 +2,9 @@
 /target/
 /dist/
 
+# Release staging and archives
+/release/
+
 # Python caches (run_live_test.py)
 __pycache__/
 *.py[cod]
