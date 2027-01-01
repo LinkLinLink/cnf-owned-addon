@@ -86,6 +86,20 @@ Build options:
 
 `build.rs` is **Cargo's build script**, not a standalone batch file. It writes `avrt_exports.def` into Cargo's `OUT_DIR` and passes `/def:...` to the MSVC linker so the DLL exports all 20 `AVRT` functions under their exact names and ordinal numbers (`1` to `20`). Without it, the linker would not export the assembly trampolines from the cdylib.
 
+### Building a redistributable release zip
+
+Run `release.cmd` (one-click wrapper) or `powershell -ExecutionPolicy Bypass -File release.ps1`. It builds the DLL, stages `release\CNF-Owned-Addon-v<version>-cnf-ee424ca0e9-win64\`, and produces a zip containing:
+
+- `AVRT.dll` (already renamed from `cnf_owned_addon.dll`, ready to drop into `<CNF>\bin\`)
+- `USAGE.txt` (bilingual English + Simplified Chinese instructions, explicitly stating the supported CNF commit ID `ee424ca0e9`, the expected `cnf.exe` SHA-256 and size, install/uninstall/verification steps, and the `AVRT.dll` checksum)
+- `LICENSE` (GPL-3.0 full text)
+- `SHA256SUMS.txt` (SHA-256 of `AVRT.dll`)
+
+Optional parameters (pass to `release.ps1` or `release.cmd`):
+- `-SkipBuild`: package the already-built DLL under `target\` without running Cargo again.
+- `-CnfDir <path>`: verify that a local CNF folder's `bin\cnf.exe` matches the expected SHA-256 and size before packaging (aborts packaging on mismatch).
+- `-OutputDir <path>`: change the output directory (default `.\release\`).
+
 ## Usage
 
 1. Close CNF / the game completely.
