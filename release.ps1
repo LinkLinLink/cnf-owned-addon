@@ -166,38 +166,6 @@ Safety notes
     already ships in bin\.
   - Do not mix with other patches that modify the same XStore slots.
 
-CHINESE QUICK GUIDE (Chinese simplified / 简体中文)
----------------------------------------------------
-
-适用 CNF 版本（重要）
-  - 仅适用 CNF commit ID：$CnfCommit
-  - 对应 cnf.exe SHA-256：$CnfExpectedSha256
-  - 对应 cnf.exe 大小：$CnfExpectedSize 字节
-  如果你的 cnf.exe 不是这一版（commit ID 不是 $CnfCommit），插件会拒绝注入并在日志里
-  写明不匹配，不会强改内存，但也无法解锁附加包。
-
-安装
-  1. 完全退出 CNF 和游戏。
-  2. 把压缩包里的 AVRT.dll 复制到 <CNF目录>\bin\ 文件夹下（必须和 cnf.exe 放在一起）。
-  3. 像平时一样双击运行 launch.cmd 启动游戏即可（不需要加任何启动参数）。
-     已验证可与你 bin\ 里的 winmm.dll（MFG Unlocker）同时存在。
-
-验证是否生效
-  进游戏后查看 <CNF目录>\logs\cnf-owned-addon.log，看到 GRANTED、
-  is_license_valid(...) -> true 和 when_lost(...) -> S_OK 即表示已生效。
-  然后进游戏确认终极版和罪恶城内容包是否已开启。
-
-默认解锁与自定义
-  默认解锁 9PN4LLBR8RCH（Ultimate Edition）和 9PLVSSH8849X（Vice City Pack）。
-  如需自定义其他商店 ID，启动前设环境变量 CNF_OWNED（逗号分隔）。
-
-卸载
-  退出游戏后，只删除 <CNF目录>\bin\AVRT.dll 这一个文件即可完全恢复原状。
-
-注意事项
-  - 仅限离线、无反作弊环境使用，切勿用于线上模式。
-  - 不修改磁盘上的 cnf.exe，不包含任何游戏文件或第三方专有 DLL。
-
 BUILD INFO
 ----------
   AVRT.dll SHA256   : $AvrtSha
@@ -207,8 +175,7 @@ BUILD INFO
 "@
 
 $UsagePath = Join-Path $StageDir "USAGE.txt"
-$Utf8Bom = New-Object System.Text.UTF8Encoding $true
-[System.IO.File]::WriteAllText($UsagePath, $Usage, $Utf8Bom)
+[System.IO.File]::WriteAllText($UsagePath, $Usage, [System.Text.ASCIIEncoding]::new())
 
 $SumsPath = Join-Path $StageDir "SHA256SUMS.txt"
 $SumsContent = "$($AvrtSha.ToUpperInvariant())  AVRT.dll`r`n"
