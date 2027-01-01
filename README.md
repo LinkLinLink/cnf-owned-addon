@@ -91,7 +91,7 @@ Build options:
 Run `release.cmd` (one-click wrapper) or `powershell -ExecutionPolicy Bypass -File release.ps1`. It builds the DLL, stages `release\CNF-Owned-Addon-v<version>-cnf-ee424ca0e9-win64\`, and produces a zip containing:
 
 - `AVRT.dll` (already renamed from `cnf_owned_addon.dll`, ready to drop into `<CNF>\bin\`)
-- `USAGE.txt` (bilingual English + Simplified Chinese instructions, explicitly stating the supported CNF commit ID `ee424ca0e9`, the expected `cnf.exe` SHA-256 and size, install/uninstall/verification steps, and the `AVRT.dll` checksum)
+- `USAGE.txt` (pure ASCII English instructions without BOM, explicitly stating the supported CNF commit ID `ee424ca0e9`, the expected `cnf.exe` SHA-256 and size, install/uninstall/verification steps, and the `AVRT.dll` checksum)
 - `LICENSE` (GPL-3.0 full text)
 - `SHA256SUMS.txt` (SHA-256 of `AVRT.dll`)
 
