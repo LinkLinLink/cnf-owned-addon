@@ -1,7 +1,8 @@
 param(
     [string]$CnfDir = "",
     [switch]$SkipBuild,
-    [string]$OutputDir = ""
+    [string]$OutputDir = "",
+    [string]$Tag = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -18,10 +19,37 @@ if ($OutputDir -eq "") {
     $OutputDir = Join-Path $Root "release"
 }
 
-$Version = "0.1.0"
-$cargoToml = Get-Content -LiteralPath (Join-Path $Root "Cargo.toml") -Raw
-if ($cargoToml -match '(?m)^version\s*=\s*"([^"]+)"') {
-    $Version = $Matches[1]
+$TagSource = "parameter"
+if ($Tag -ne "") {
+    $Tag = $Tag.Trim()
+} else {
+    $TagSource = "git"
+    $exactTag = (& git describe --tags --exact-match HEAD 2>$null)
+    if ($LASTEXITCODE -eq 0 -and $exactTag) {
+        $Tag = ($exactTag | Select-Object -First 1).ToString().Trim()
+    } else {
+        $describeTag = (& git describe --tags 2>$null)
+        if ($LASTEXITCODE -eq 0 -and $describeTag) {
+            $Tag = ($describeTag | Select-Object -First 1).ToString().Trim()
+        }
+    }
+
+    if (-not $Tag) {
+        $TagSource = "Cargo.toml fallback"
+        $cargoVersion = "0.1.0"
+        $cargoToml = Get-Content -LiteralPath (Join-Path $Root "Cargo.toml") -Raw
+        if ($cargoToml -match '(?m)^version\s*=\s*"([^"]+)"') {
+            $cargoVersion = $Matches[1]
+        }
+        $Tag = "v$cargoVersion"
+        Write-Host "No git tag found for HEAD; falling back to Cargo.toml version as tag: $Tag" -ForegroundColor Yellow
+    }
+}
+
+# Make the tag safe for file and directory names.
+$Tag = ($Tag -replace '[\\/:*?"<>|]', '-').Trim()
+if (-not $Tag) {
+    throw "Resolved release tag is empty."
 }
 
 $PluginCommit = "unknown"
@@ -67,7 +95,7 @@ if (-not (Test-Path -LiteralPath $BuiltDll -PathType Leaf)) {
     throw "Built DLL not found: $BuiltDll"
 }
 
-$PackageName = "CNF-Owned-Addon-v$Version-cnf-$CnfCommit-win64"
+$PackageName = "CNF-Owned-Addon-$Tag-cnf-$CnfCommit-win64"
 $StageDir = Join-Path $OutputDir $PackageName
 $ZipPath = Join-Path $OutputDir "$PackageName.zip"
 
@@ -87,7 +115,7 @@ if (Test-Path -LiteralPath $LicenseSrc -PathType Leaf) {
 $AvrtSha = (Get-FileHash -LiteralPath $OutAvrt -Algorithm SHA256).Hash.ToLowerInvariant()
 
 $Usage = @"
-CNF Owned Add-on Patch v$Version
+CNF Owned Add-on Patch $Tag
 ================================
 
 REQUIRED CNF VERSION (READ THIS FIRST)
@@ -169,6 +197,7 @@ Safety notes
 BUILD INFO
 ----------
   AVRT.dll SHA256   : $AvrtSha
+  Release tag       : $Tag (source: $TagSource)
   Plugin git commit : $PluginCommit$(if ($SourceDirty) { " (built with uncommitted changes)" })
   Built at          : $(Get-Date -Format "yyyy-MM-dd HH:mm:ss K")
   License           : GPL-3.0-or-later (see LICENSE)
