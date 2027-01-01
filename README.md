@@ -88,7 +88,7 @@ Build options:
 
 ### Building a redistributable release zip
 
-Run `release.cmd` (one-click wrapper) or `powershell -ExecutionPolicy Bypass -File release.ps1`. It builds the DLL, stages `release\CNF-Owned-Addon-v<version>-cnf-ee424ca0e9-win64\`, and produces a zip containing:
+Run `release.cmd` (one-click wrapper) or `powershell -ExecutionPolicy Bypass -File release.ps1`. The package name is derived from the current git tag: it uses the tag pointing at `HEAD` (`git describe --tags --exact-match HEAD`), or `git describe --tags` for commits after a tag, or falls back to `Cargo.toml` version if no tag exists. It stages `release\CNF-Owned-Addon-<tag>-cnf-ee424ca0e9-win64\` and produces a zip of the same name containing:
 
 - `AVRT.dll` (already renamed from `cnf_owned_addon.dll`, ready to drop into `<CNF>\bin\`)
 - `USAGE.txt` (pure ASCII English instructions without BOM, explicitly stating the supported CNF commit ID `ee424ca0e9`, the expected `cnf.exe` SHA-256 and size, install/uninstall/verification steps, and the `AVRT.dll` checksum)
@@ -99,6 +99,7 @@ Optional parameters (pass to `release.ps1` or `release.cmd`):
 - `-SkipBuild`: package the already-built DLL under `target\` without running Cargo again.
 - `-CnfDir <path>`: verify that a local CNF folder's `bin\cnf.exe` matches the expected SHA-256 and size before packaging (aborts packaging on mismatch).
 - `-OutputDir <path>`: change the output directory (default `.\release\`).
+- `-Tag <tag>`: explicitly override the package tag (useful for CI or building from an untagged commit).
 
 ## Usage
 
